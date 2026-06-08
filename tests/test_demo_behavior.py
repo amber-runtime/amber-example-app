@@ -10,7 +10,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
-from example_customer_app.tests.support import (
+from tests.support import (
     ROOT,
     clear_amber_modules,
     install_agents_stubs,
@@ -28,11 +28,11 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_demo_imports_register_only_top_level_agents(self):
         load_module(
             "single_agent_demo_under_test",
-            "example_customer_app/user_agents/single_agent_demo.py",
+            "user_agents/single_agent_demo.py",
         )
         load_module(
             "multi_agent_demo_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         self.assertEqual(
@@ -43,7 +43,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_travel_request_normalizer_accepts_vague_prompt(self):
         demo = load_module(
             "multi_agent_demo_normalizer_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         normalized = demo.normalize_travel_request("book me a trip to Tokyo")
@@ -58,7 +58,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_travel_request_normalizer_extracts_obvious_overrides(self):
         demo = load_module(
             "multi_agent_demo_complete_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         normalized = demo.normalize_travel_request(
@@ -77,7 +77,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_travel_request_normalizer_respects_edited_destination_prompts(self):
         demo = load_module(
             "multi_agent_demo_destinations_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         examples = {
@@ -94,7 +94,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_travel_request_normalizer_defaults_destination_when_missing(self):
         demo = load_module(
             "multi_agent_demo_default_destination_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         normalized = demo.normalize_travel_request("book me a balanced trip from SFO for 2 people")
@@ -104,7 +104,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_travel_request_normalizer_extracts_place_name_origins(self):
         demo = load_module(
             "multi_agent_demo_origins_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         examples = [
@@ -121,7 +121,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_travel_request_normalizer_defaults_origin_when_missing(self):
         demo = load_module(
             "multi_agent_demo_default_origin_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         normalized = demo.normalize_travel_request("book me a trip to Canada")
@@ -131,7 +131,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_guardrail_blocks_final_until_all_specialists_complete(self):
         demo = load_module(
             "multi_agent_demo_guardrail_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         self.assertEqual(demo.choose_guarded_next_action("final", {"flight"}), "hotel")
@@ -147,7 +147,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_planner_action_can_be_extracted_from_json_or_prose(self):
         demo = load_module(
             "multi_agent_demo_planner_parse_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
 
         self.assertEqual(demo.extract_planner_action('{"next_action": "hotel"}'), "hotel")
@@ -159,7 +159,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_queued_research_guardrail_blocks_final_until_all_phases_complete(self):
         demo = load_module(
             "another_multi_agent_demo_guardrail_under_test",
-            "example_customer_app/user_agents/another_multi_agent_demo.py",
+            "user_agents/another_multi_agent_demo.py",
         )
 
         self.assertEqual(
@@ -188,7 +188,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_queued_research_action_can_be_extracted_from_json_or_prose(self):
         demo = load_module(
             "another_multi_agent_demo_planner_parse_under_test",
-            "example_customer_app/user_agents/another_multi_agent_demo.py",
+            "user_agents/another_multi_agent_demo.py",
         )
 
         self.assertEqual(
@@ -203,7 +203,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_hotel_quotes_do_not_crash_without_request_marker(self):
         demo = load_module(
             "multi_agent_demo_no_crash_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
         self.DBOS.workflow_id = "hotel-demo-1"
 
@@ -220,7 +220,7 @@ class DemoRegistrationTests(unittest.TestCase):
         self.assertIn("Market House Hotel", quotes)
 
     def test_travel_crash_is_only_armed_by_explicit_toggle(self):
-        source_path = ROOT / "example_customer_app" / "main.py"
+        source_path = ROOT / "main.py"
         source = source_path.read_text(encoding="utf-8")
         module = ast.parse(source)
         helper = next(
@@ -257,7 +257,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_account_research_helpers_append_and_strip_directives(self):
         demo = load_module(
             "account_research_error_demo_directives_under_test",
-            "example_customer_app/user_agents/account_research_error_demo.py",
+            "user_agents/account_research_error_demo.py",
         )
 
         armed = demo.enable_account_research_failure_demo(
@@ -275,7 +275,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_account_research_deep_scan_fails_on_third_query_when_armed(self):
         demo = load_module(
             "account_research_error_demo_failure_under_test",
-            "example_customer_app/user_agents/account_research_error_demo.py",
+            "user_agents/account_research_error_demo.py",
         )
         self.DBOS.workflow_id = "account-research-deep-scan-fail"
         demo._ratelimit_workflows.add(self.DBOS.workflow_id)
@@ -297,7 +297,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_account_research_deep_scan_succeeds_without_ratelimit(self):
         demo = load_module(
             "account_research_error_demo_success_under_test",
-            "example_customer_app/user_agents/account_research_error_demo.py",
+            "user_agents/account_research_error_demo.py",
         )
         self.DBOS.workflow_id = "account-research-deep-scan-ok"
         demo._ratelimit_workflows.clear()
@@ -319,7 +319,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_account_research_email_receipt_uses_workflow_id(self):
         demo = load_module(
             "account_research_error_demo_receipt_under_test",
-            "example_customer_app/user_agents/account_research_error_demo.py",
+            "user_agents/account_research_error_demo.py",
         )
         self.DBOS.workflow_id = "account-research-1"
 
@@ -341,7 +341,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_account_research_workflow_propagates_failure_when_armed(self):
         demo = load_module(
             "account_research_error_demo_workflow_failure_under_test",
-            "example_customer_app/user_agents/account_research_error_demo.py",
+            "user_agents/account_research_error_demo.py",
         )
 
         async def fake_run_standard_research(_account):
@@ -387,7 +387,7 @@ class DemoRegistrationTests(unittest.TestCase):
             )
 
     def test_account_research_failure_toggle_supports_canonical_demo(self):
-        source_path = ROOT / "example_customer_app" / "main.py"
+        source_path = ROOT / "main.py"
         source = source_path.read_text(encoding="utf-8")
         module = ast.parse(source)
         helpers = {
@@ -439,7 +439,7 @@ class DemoRegistrationTests(unittest.TestCase):
     def test_hotel_crash_marker_prevents_repeated_crashes(self):
         demo = load_module(
             "multi_agent_demo_crash_marker_under_test",
-            "example_customer_app/user_agents/multi_agent_demo.py",
+            "user_agents/multi_agent_demo.py",
         )
         self.DBOS.workflow_id = "hotel-demo-2"
 
@@ -464,7 +464,7 @@ class DemoRegistrationTests(unittest.TestCase):
 class CustomerAppRoutingTests(unittest.TestCase):
     def test_index_defaults_to_root_api_base_path(self):
         with mock.patch.dict(os.environ, {"PATH_PREFIX": ""}, clear=False):
-            from example_customer_app.main import app
+            from main import app
 
             response = TestClient(app).get("/")
 

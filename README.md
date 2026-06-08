@@ -1,4 +1,4 @@
-# Example Customer App
+# Amber Example App
 
 ## Error Demo
 

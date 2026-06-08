@@ -1,10 +1,11 @@
 import sys
 import types
+from contextlib import asynccontextmanager
 from pathlib import Path
 from unittest import mock
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_module(name: str, relative_path: str):
@@ -18,7 +19,7 @@ def load_module(name: str, relative_path: str):
 
 
 def clear_amber_modules():
-    for module_name in ("amber.runtime", "amber.decorators", "amber"):
+    for module_name in ("amber.runtime", "amber.decorators", "amber", "dbos"):
         sys.modules.pop(module_name, None)
 
 
@@ -88,10 +89,29 @@ def install_amber_stub():
     async def agent_runner(**_kwargs):
         raise AssertionError("agent_runner should be patched by the test")
 
+    async def get_workflow(_workflow_id):
+        return None
+
     class DBOSContext:
         workflow_id = "workflow-1"
 
+    class AgentRuntime:
+        def __init__(self, **_kwargs):
+            self.agents = types.SimpleNamespace(start=mock.AsyncMock())
+
+        def api_lifespan(self):
+            @asynccontextmanager
+            async def lifespan(_app):
+                yield
+
+            return lifespan
+
+    dbos = types.ModuleType("dbos")
+    dbos.DBOS = DBOSContext
+
+    amber.AgentRuntime = AgentRuntime
     amber.register_agent = register_agent
+    amber.get_workflow = get_workflow
     amber.list_registered_agents = list_registered_agents
     amber.agent_runner = agent_runner
     amber.current_workflow_id = lambda: DBOSContext.workflow_id
@@ -99,4 +119,5 @@ def install_amber_stub():
     amber.sleep = sleep
     amber.step = step
     sys.modules["amber"] = amber
+    sys.modules["dbos"] = dbos
     return amber, DBOSContext

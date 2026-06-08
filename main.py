@@ -2,10 +2,10 @@
 Customer app using our SDK
 
 Run API:
-  uv run uvicorn example_customer_app.main:app --port 8003
+  uv run uvicorn main:app --port 8003
 
 Run worker in another terminal:
-  uv run python -m amber.worker example_customer_app.main:agent_runtime
+  uv run python -m amber.worker main:agent_runtime
 """
 
 import logging
@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 # Import agent modules so their @register_agent workflows are registered.
-from .user_agents import (
+from user_agents import (
     account_research_error_demo,
     another_multi_agent_demo,
     multi_agent_demo,
