@@ -1,0 +1,38 @@
+# Python
+.venv
+__pycache__
+.env
+.env.load-test
+*.egg-info
+build/
+cli/build/
+.agents
+*.sqlite
+amber.yaml
+.pytest_cache
+
+# Node
+node_modules/
+dist/
+
+# Terraform (infra/terraform/)
+.terraform/
+.amber/
+cli/amber_cli/assets/*
+!cli/amber_cli/assets/banner.txt
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+# .terraform.lock.hcl is committed on purpose to pin provider versions/checksums
+crash.log
+crash.*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.pem
+*.key
+

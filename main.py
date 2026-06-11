@@ -127,10 +127,9 @@ class _SuppressAccountResearchDemoTraceback(logging.Filter):
         if exc_type is None or exc is None:
             return True
 
-        if (
-            record.getMessage().startswith("Exception encountered in asynchronous workflow")
-            and _is_account_research_demo_exception(exc)
-        ):
+        if record.getMessage().startswith(
+            "Exception encountered in asynchronous workflow"
+        ) and _is_account_research_demo_exception(exc):
             return False
 
         return True
@@ -145,7 +144,11 @@ class _SuppressAccountResearchDemoAsyncioNoise(logging.Filter):
         if _ACCOUNT_RESEARCH_DEMO_ERROR_TEXT in message:
             return False
 
-        if record.exc_info and record.exc_info[1] and _is_account_research_demo_exception(record.exc_info[1]):
+        if (
+            record.exc_info
+            and record.exc_info[1]
+            and _is_account_research_demo_exception(record.exc_info[1])
+        ):
             return False
 
         return True
@@ -230,9 +233,7 @@ def _arm_account_research_ratelimit_input(run_input: str) -> str:
     return account_research_error_demo.enable_account_research_failure_demo(run_input)
 
 
-agent_runtime = AgentRuntime(
-    worker_concurrency=int(os.environ.get("WORKER_CONCURRENCY", "8"))
-)
+agent_runtime = AgentRuntime()
 
 
 app = FastAPI(
